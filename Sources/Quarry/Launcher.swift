@@ -336,7 +336,11 @@ final class LauncherController: NSObject, NSTableViewDataSource, NSTableViewDele
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(field)
         field.currentEditor()?.selectAll(nil)
-        if let query { field.stringValue = query; runQuery(query) }
+        if let query {
+            field.stringValue = query
+            field.currentEditor()?.selectedRange = NSRange(location: (query as NSString).length, length: 0)   // cursor at the end, ready to keep typing
+            runQuery(query)
+        }
         else if field.stringValue.isEmpty { runQuery("") }
     }
 

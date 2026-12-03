@@ -222,7 +222,8 @@ the update check.
 
 Open these links (for example with `open "quarry://search?q=report"` in Terminal):
 `quarry://search?q=…`, `quarry://open?path=~/Downloads`, `quarry://find?path=~/Desktop&q=swift`,
-`quarry://reveal?path=~/Desktop/file.pdf`, `quarry://clipboard`, `quarry://windows`, `quarry://processes`.
+`quarry://reveal?path=~/Desktop/file.pdf`, `quarry://clipboard`, `quarry://windows`, `quarry://processes`
+(add `?q=…` to the last two to start with a filter).
 
 ## Privacy
 

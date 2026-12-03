@@ -110,8 +110,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 switch u.host {
                 case "search": DispatchQueue.main.async { self.launcher.show(query: q) }
                 case "clipboard": DispatchQueue.main.async { self.launcher.toggleClipboard() }
-                case "windows": DispatchQueue.main.async { self.launcher.toggleMode(.windows) }
-                case "processes": DispatchQueue.main.async { self.launcher.toggleMode(.processes) }
+                case "windows": DispatchQueue.main.async { self.launcher.show(query: q, mode: .windows) }
+                case "processes": DispatchQueue.main.async { self.launcher.show(query: q, mode: .processes) }
                 case "open": openFolder(path)
                 case "reveal": reveal(path)
                 case "find":
