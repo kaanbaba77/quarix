@@ -247,7 +247,6 @@ The only network request is a daily check for new versions on this repository's 
 Quarix is free. For now, the best ways to help are a ⭐ on GitHub and reporting bugs or ideas as
 [issues](https://github.com/kaanbaba77/quarix/issues).
 
-Maintainers: [RELEASING.md](RELEASING.md) explains how releases are built.
 
 ## License
 
