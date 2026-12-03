@@ -11,13 +11,13 @@ final class HotKeys {
 
     @discardableResult
     func register(_ spec: String, _ handler: @escaping () -> Void) -> Bool {
-        guard let (code, mods) = HotKeys.parse(spec) else { NSLog("Quarry: bad hotkey \(spec)"); return false }
+        guard let (code, mods) = HotKeys.parse(spec) else { NSLog("Quarix: bad hotkey \(spec)"); return false }
         installIfNeeded()
         let id = nextID; nextID += 1
         var ref: EventHotKeyRef?
         let hkid = EventHotKeyID(signature: OSType(0x4D534348), id: id)
         let st = RegisterEventHotKey(code, mods, hkid, GetApplicationEventTarget(), 0, &ref)
-        guard st == noErr, let ref else { NSLog("Quarry: could not register \(spec) (\(st))"); return false }
+        guard st == noErr, let ref else { NSLog("Quarix: could not register \(spec) (\(st))"); return false }
         refs.append(ref)
         handlers[id] = handler
         return true

@@ -5,10 +5,10 @@
 #   scripts/release.sh 1.0.0
 #
 # Settings (environment variables, all optional):
-#   APP_NAME        the name people see (default: Quarry); also names the .app and the .dmg
+#   APP_NAME        the name people see (default: Quarix); also names the .app and the .dmg
 #   BUNDLE_ID       app identifier, e.g. io.github.yourname.appname (default: the one in Resources/Info.plist)
 #   SIGN_IDENTITY   "Developer ID Application: Your Name (TEAMID)" (default: the first one in your keychain)
-#   NOTARY_PROFILE  notarytool keychain profile (default: quarry-notary)
+#   NOTARY_PROFILE  notarytool keychain profile (default: quarix-notary)
 #   UPDATE_REPO     GitHub "owner/repo" the app checks for new versions (default: none, update checks off)
 #   SUPPORT_URL     sponsor / donation page, shown as "Support …" in the menu (default: none)
 #
@@ -21,9 +21,9 @@ VERSION=${1:-}
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "usage: scripts/release.sh <version>   e.g. scripts/release.sh 1.0.0"; exit 1; }
 PLIST=Resources/Info.plist
 PB=/usr/libexec/PlistBuddy
-APP_NAME=${APP_NAME:-Quarry}
+APP_NAME=${APP_NAME:-Quarix}
 BUNDLE_ID=${BUNDLE_ID:-$($PB -c "Print :CFBundleIdentifier" $PLIST)}
-NOTARY_PROFILE=${NOTARY_PROFILE:-quarry-notary}
+NOTARY_PROFILE=${NOTARY_PROFILE:-quarix-notary}
 UPDATE_REPO=${UPDATE_REPO:-}
 SUPPORT_URL=${SUPPORT_URL:-}
 IDENTITY=${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -1)}
@@ -41,25 +41,25 @@ if [[ -z "$IDENTITY" ]]; then
 fi
 
 step "Building $APP_NAME $VERSION (build $BUILD_NUMBER) for Intel and Apple Silicon"
-swift build -c release --arch arm64 --arch x86_64 --product Quarry 2>&1 | grep -E "error:|Build complete" | grep -v "warning:" || true
-BIN="$(swift build -c release --arch arm64 --arch x86_64 --product Quarry --show-bin-path)/Quarry"
+swift build -c release --arch arm64 --arch x86_64 --product Quarix 2>&1 | grep -E "error:|Build complete" | grep -v "warning:" || true
+BIN="$(swift build -c release --arch arm64 --arch x86_64 --product Quarix --show-bin-path)/Quarix"
 [[ -x "$BIN" ]] || { echo "build failed"; exit 1; }
 lipo -archs "$BIN"
 
 step "Assembling $APP"
 rm -rf dist; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/Quarry"
+cp "$BIN" "$APP/Contents/MacOS/Quarix"
 cp $PLIST "$APP/Contents/Info.plist"
 scripts/icon.sh
 cp build/icon/Assets.car build/icon/AppIcon.icns "$APP/Contents/Resources/"
 IPL="$APP/Contents/Info.plist"
 $PB -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $BUILD_NUMBER" -c "Set :CFBundleIdentifier $BUNDLE_ID" "$IPL"
-if [[ "$APP_NAME" != "Quarry" ]]; then
+if [[ "$APP_NAME" != "Quarix" ]]; then
   # the visible name, including the wording of the permission prompts
   $PB -c "Set :CFBundleName $APP_NAME" -c "Set :CFBundleDisplayName $APP_NAME" "$IPL"
   for key in $(plutil -convert xml1 -o - "$IPL" | sed -n 's/.*<key>\(NS[A-Za-z]*UsageDescription\)<\/key>.*/\1/p'); do
     text=$($PB -c "Print :$key" "$IPL")
-    $PB -c "Set :$key ${text//Quarry/$APP_NAME}" "$IPL"
+    $PB -c "Set :$key ${text//Quarix/$APP_NAME}" "$IPL"
   done
 fi
 for key in MSUpdateRepo MSSupportURL; do $PB -c "Delete :$key" "$IPL" 2>/dev/null || true; done
@@ -68,9 +68,9 @@ if [[ -n "$SUPPORT_URL" ]]; then $PB -c "Add :MSSupportURL string $SUPPORT_URL" 
 
 step "Signing (hardened runtime)"
 if [[ -n "$IDENTITY" ]]; then
-  codesign --force --options runtime --timestamp --entitlements Resources/Quarry.entitlements --sign "$IDENTITY" "$APP"
+  codesign --force --options runtime --timestamp --entitlements Resources/Quarix.entitlements --sign "$IDENTITY" "$APP"
 else
-  codesign --force --options runtime --entitlements Resources/Quarry.entitlements --sign - "$APP"
+  codesign --force --options runtime --entitlements Resources/Quarix.entitlements --sign - "$APP"
 fi
 codesign --verify --strict --verbose=1 "$APP"
 

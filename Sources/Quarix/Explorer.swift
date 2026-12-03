@@ -59,7 +59,7 @@ final class ExplorerWindowController: NSWindowController, NSWindowDelegate, NSTa
                            styleMask: [.titled, .closable, .miniaturizable, .resizable],
                            backing: .buffered, defer: false)
         win.tabbingMode = .preferred
-        win.tabbingIdentifier = "QuarryExplorer"
+        win.tabbingIdentifier = "QuarixExplorer"
         win.minSize = NSSize(width: 560, height: 320)
         win.isReleasedWhenClosed = false
         super.init(window: win)

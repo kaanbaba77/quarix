@@ -2,12 +2,12 @@ import AppKit
 import Core
 
 /// Empty Trash done the way Finder does it: ask Finder over Apple Events. This works without Full Disk Access
-/// (only a one-time "Quarry wants to control Finder" prompt), and it also clears iCloud/external-drive trash
+/// (only a one-time "Quarix wants to control Finder" prompt), and it also clears iCloud/external-drive trash
 /// and locked items. If Apple Events are refused, it falls back to deleting ~/.Trash directly when readable.
 enum TrashOps {
     enum OSAResult { case ok(String), failed(code: Int, message: String) }
 
-    /// Runs AppleScript in a child osascript process (off the main thread; TCC attributes it to Quarry).
+    /// Runs AppleScript in a child osascript process (off the main thread; TCC attributes it to Quarix).
     static func osascript(_ source: String, completion: @escaping (OSAResult) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let p = Process()
@@ -78,9 +78,9 @@ enum TrashOps {
         let a = NSAlert()
         a.messageText = "\(AppInfo.name) needs permission to empty the Trash"
         a.informativeText = """
-        macOS blocked Quarry from asking Finder to empty the Trash.
-        Turn on Finder under Quarry in System Settings › Privacy & Security › Automation, then try again.
-        (Or give Quarry Full Disk Access and it can empty ~/.Trash directly.)
+        macOS blocked Quarix from asking Finder to empty the Trash.
+        Turn on Finder under Quarix in System Settings › Privacy & Security › Automation, then try again.
+        (Or give Quarix Full Disk Access and it can empty ~/.Trash directly.)
         """
         a.addButton(withTitle: "Open Automation Settings")
         a.addButton(withTitle: "Cancel")

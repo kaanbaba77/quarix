@@ -1,7 +1,7 @@
 import AppKit
 import Core
 
-/// Tells you when a newer Quarry is published on GitHub Releases: once a day in the background, and from
+/// Tells you when a newer Quarix is published on GitHub Releases: once a day in the background, and from
 /// ⚡︎ menu › Check for Updates. Only active in builds made with UPDATE_REPO (scripts/release.sh); it sends
 /// nothing but a request for the latest release, and never installs anything by itself.
 enum Updates {
@@ -27,7 +27,7 @@ enum Updates {
               let url = URL(string: "https://api.github.com/repos/\(repo)/releases?per_page=10") else { return }
         var req = URLRequest(url: url, timeoutInterval: 20)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("Quarry/\(current)", forHTTPHeaderField: "User-Agent")
+        req.setValue("Quarix/\(current)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { data, resp, _ in
             let ok = (resp as? HTTPURLResponse)?.statusCode == 200
             let rel = ok ? data.flatMap(Versions.parseGitHubRelease) : nil
@@ -52,7 +52,7 @@ enum Updates {
         }
     }
 
-    /// The "Quarry X is available" dialog (manual check, or the ⚡︎ menu item).
+    /// The "Quarix X is available" dialog (manual check, or the ⚡︎ menu item).
     static func offer(_ rel: Release) {
         let a = NSAlert()
         a.messageText = "\(AppInfo.name) \(rel.version) is available"

@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 import ApplicationServices
 
-/// First-run / "Setup…" window: shows live status of the three things Quarry needs and one button for each.
+/// First-run / "Setup…" window: shows live status of the three things Quarix needs and one button for each.
 final class SetupWindow: NSWindowController, NSWindowDelegate {
     private static var shared: SetupWindow?
     private var timer: Timer?
@@ -23,7 +23,7 @@ final class SetupWindow: NSWindowController, NSWindowDelegate {
         return false
     }
 
-    /// True once Quarry can read every protected folder it indexes (via FDA or individual prompts).
+    /// True once Quarix can read every protected folder it indexes (via FDA or individual prompts).
     static var folderAccessOK: Bool { hasFullDiskAccess || (AppDelegate.shared.index?.waitingForPermission.isEmpty ?? false) }
 
     private init() {
@@ -129,7 +129,7 @@ final class SetupWindow: NSWindowController, NSWindowDelegate {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
     }
     @objc private func openAccessibility() {
-        // puts Quarry in the Accessibility list; you switch it on yourself
+        // puts Quarix in the Accessibility list; you switch it on yourself
         _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }

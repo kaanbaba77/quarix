@@ -1,6 +1,6 @@
-# Releasing Quarry
+# Releasing Quarix
 
-Quarry is distributed as a download (a `.dmg`), not through the Mac App Store: the App Store requires apps to run
+Quarix is distributed as a download (a `.dmg`), not through the Mac App Store: the App Store requires apps to run
 sandboxed, and indexing the disk, listing other apps' windows, reading processes' ports and pasting into other apps
 are all things a sandboxed app can't do.
 
@@ -16,20 +16,20 @@ System Settings › Privacy & Security › **Open Anyway** (the generated notes 
 First publish, from a fresh repository so the old history (with personal test data) stays private:
 
 ```bash
-git archive --format=tar HEAD | (mkdir ../quarry-public && tar -x -C ../quarry-public)
-cd ../quarry-public && git init -b main && git add -A && git commit -m "First public release"
-gh repo create kaanbaba77/quarry --public --source . --push
+git archive --format=tar HEAD | (mkdir ../quarix-public && tar -x -C ../quarix-public)
+cd ../quarix-public && git init -b main && git add -A && git commit -m "First public release"
+gh repo create kaanbaba77/quarix --public --source . --push
 ```
 
 Then each release:
 
 ```bash
-UPDATE_REPO=kaanbaba77/quarry SUPPORT_URL=https://github.com/sponsors/kaanbaba77 scripts/release.sh 1.0.0
+UPDATE_REPO=kaanbaba77/quarix SUPPORT_URL=https://github.com/sponsors/kaanbaba77 scripts/release.sh 1.0.0
 git tag v1.0.0 && git push --tags
-gh release create v1.0.0 dist/Quarry-1.0.0.dmg --title "Quarry 1.0.0 (preview)" --notes-file dist/release-notes-1.0.0.md
+gh release create v1.0.0 dist/Quarix-1.0.0.dmg --title "Quarix 1.0.0 (preview)" --notes-file dist/release-notes-1.0.0.md
 ```
 
-The app's identifier is `io.github.kaanbaba77.quarry` (in `Resources/Info.plist`). Never change it after the first
+The app's identifier is `io.github.kaanbaba77.quarix` (in `Resources/Info.plist`). Never change it after the first
 release: macOS ties permissions and settings to it.
 For the Sponsor button, enable GitHub Sponsors on your account (github.com/sponsors) — `.github/FUNDING.yml` points there.
 
@@ -44,18 +44,18 @@ For the Sponsor button, enable GitHub Sponsors on your account (github.com/spons
 3. **Let the script talk to Apple's notary service.** Create an app-specific password at account.apple.com
    (Sign-In and Security › App-Specific Passwords), then store it in your keychain under the name the script uses:
    ```bash
-   xcrun notarytool store-credentials quarry-notary --apple-id "you@example.com" --team-id "TEAMID1234"
+   xcrun notarytool store-credentials quarix-notary --apple-id "you@example.com" --team-id "TEAMID1234"
    ```
    (Your Team ID is the 10 characters in brackets after your name in the certificate.)
-The name (Quarry) and identifier are already set, and the repository is the one from the preview releases.
+The name (Quarix) and identifier are already set, and the repository is the one from the preview releases.
 
 ## Every release
 
 ```bash
-UPDATE_REPO=kaanbaba77/quarry SUPPORT_URL=https://github.com/sponsors/kaanbaba77 scripts/release.sh 1.0.0
+UPDATE_REPO=kaanbaba77/quarix SUPPORT_URL=https://github.com/sponsors/kaanbaba77 scripts/release.sh 1.0.0
 ```
 
-It builds one app for Intel and Apple Silicon, signs it with the hardened runtime, packs `dist/Quarry-1.0.0.dmg`,
+It builds one app for Intel and Apple Silicon, signs it with the hardened runtime, packs `dist/Quarix-1.0.0.dmg`,
 sends it to Apple, waits for approval (usually 1–5 minutes), staples the approval to the DMG and checks that
 Gatekeeper accepts it. Then:
 
@@ -63,7 +63,7 @@ Gatekeeper accepts it. Then:
 2. Publish:
    ```bash
    git tag v1.0.0 && git push --tags
-   gh release create v1.0.0 dist/Quarry-1.0.0.dmg --title "Quarry 1.0.0" --notes "What's new…"
+   gh release create v1.0.0 dist/Quarix-1.0.0.dmg --title "Quarix 1.0.0" --notes "What's new…"
    ```
 
 Version numbers: `1.0.0`, then `1.0.1` for fixes, `1.1.0` for features. The build number is set automatically.

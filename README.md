@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Quarry icon (light)">
-  <img src="docs/icon-dark.png" width="128" alt="Quarry icon (dark)">
+  <img src="docs/icon.png" width="128" alt="Quarix icon (light)">
+  <img src="docs/icon-dark.png" width="128" alt="Quarix icon (dark)">
 </p>
 
-# Quarry
+# Quarix
 
 **Instant file search and a Windows-style file Explorer for the Mac, in one small native app.**
 
 Spotlight can be slow to find files, and Finder hides the things Windows users rely on: there's no real Cut,
-Copy Path is tucked behind the ⌥ key, and folder sizes are off by default. Quarry gives you a ⌘Space search bar that
+Copy Path is tucked behind the ⌥ key, and folder sizes are off by default. Quarix gives you a ⌘Space search bar that
 answers in under a millisecond (like *Everything* on Windows) and an Explorer that works the way Windows users expect.
 It's free, open source, a few megabytes, and everything stays on your Mac.
 
@@ -23,7 +23,7 @@ It's free, open source, a few megabytes, and everything stays on your Mac.
 | **⌥⌘E** | Explorer, the file manager |
 | **⌃⌘V** | Clipboard history |
 
-Quarry lives in the menu bar (the ⚡︎ icon). Everything else is in that menu: Setup, Settings, Launch at Login, Quit.
+Quarix lives in the menu bar (the ⚡︎ icon). Everything else is in that menu: Setup, Settings, Launch at Login, Quit.
 
 ## What it does
 
@@ -37,34 +37,34 @@ Quarry lives in the menu bar (the ⚡︎ icon). Everything else is in that menu:
 
 ## Install
 
-**Download** the latest `.dmg` from [Releases](https://github.com/kaanbaba77/quarry/releases), open it and drag
-Quarry to Applications. Current builds are *previews*: they aren't notarized by Apple yet, so macOS asks you to
+**Download** the latest `.dmg` from [Releases](https://github.com/kaanbaba77/quarix/releases), open it and drag
+Quarix to Applications. Current builds are *previews*: they aren't notarized by Apple yet, so macOS asks you to
 confirm once:
 
-1. Open Quarry. macOS says it can't check it for malware; close that message.
-2. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Quarry.
+1. Open Quarix. macOS says it can't check it for malware; close that message.
+2. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to Quarix.
 
 **Or build it yourself** (needs macOS 14 or later and Xcode 26 or later):
 
 ```bash
-git clone https://github.com/kaanbaba77/quarry && cd quarry
-./build.sh            # builds, installs to ~/Applications/Quarry.app and launches it
+git clone https://github.com/kaanbaba77/quarix && cd quarix
+./build.sh            # builds, installs to ~/Applications/Quarix.app and launches it
 ```
 
 Quitting from the Dock or with ⌘Q only closes the Explorer windows; search keeps running.
-To stop Quarry completely, use ⚡︎ menu › Quit Quarry.
+To stop Quarix completely, use ⚡︎ menu › Quit Quarix.
 
 ## One-time setup
 
 The **Setup** window opens on first launch (later: ⚡︎ menu › Setup…). It's a live checklist with one button per step:
 
-1. **Let Quarry see your files:** add Quarry to **Full Disk Access**, or click Allow on the Desktop / Documents /
+1. **Let Quarix see your files:** add Quarix to **Full Disk Access**, or click Allow on the Desktop / Documents /
    Downloads prompts. Search works while those prompts are pending; protected folders join as soon as you allow them.
-2. **Use ⌘Space for Quarry:** turn off Spotlight's shortcut. Until you do, **⌥Space** opens Quarry instead.
-3. **Paste from clipboard history** (optional): allow Quarry under **Accessibility**, so picking a clipboard item pastes
+2. **Use ⌘Space for Quarix:** turn off Spotlight's shortcut. Until you do, **⌥Space** opens Quarix instead.
+3. **Paste from clipboard history** (optional): allow Quarix under **Accessibility**, so picking a clipboard item pastes
    it straight into your app. The same permission shows window titles in the Windows tab.
 
-Below the steps, tick **Start Quarry automatically when you log in**.
+Below the steps, tick **Start Quarix automatically when you log in**.
 
 Preview builds aren't signed by Apple, so after each update macOS asks for Full Disk Access again.
 Builds you make yourself with `./build.sh` keep their permissions.
@@ -110,7 +110,7 @@ highlighted; PDFs, Word and Pages documents come from Spotlight's index. Filters
 `"TODO" kind:code in:~/Desktop`. On a code result, ⌘K offers **Open in VS Code at line N** (if VS Code is installed).
 
 **System Settings are searchable too:** `bluetooth`, `dark mode`, `full disk access`, `night shift`, `hot corners`,
-`text replacements`… ↩ opens System Settings right at that page or section. Quarry reads the list (hundreds of pages and
+`text replacements`… ↩ opens System Settings right at that page or section. Quarix reads the list (hundreds of pages and
 sections) from System Settings' own search index, so it matches your macOS version and language.
 
 **Commands** show up as you type their names: Explorer, Clipboard History, Switch Window, Processes and Ports, Reindex
@@ -148,7 +148,7 @@ To give these two tabs their own global shortcuts, set `windowsHotkey` and `proc
 
 ## Clipboard history (⌃⌘V)
 
-Quarry keeps what you copy (text, images and files), on this Mac only: the last 500 items, including up to 100
+Quarix keeps what you copy (text, images and files), on this Mac only: the last 500 items, including up to 100
 images. Type to search them.
 
 | Key | Action |
@@ -213,22 +213,22 @@ Open in Terminal or your code editor, Compress / Extract ZIP, Show Package Conte
 
 ## Settings
 
-⚡︎ menu › Edit Settings opens `~/Library/Application Support/Quarry/config.json`, a text file that Quarry reloads
+⚡︎ menu › Edit Settings opens `~/Library/Application Support/Quarix/config.json`, a text file that Quarix reloads
 within a few seconds of saving. It holds the shortcuts, which folders are indexed and which are skipped (`node_modules`,
 `~/Library`, …), the terminal app, folders-first sorting, pinned folders, icon sizes, the clipboard history options and
 the update check.
 
 ## Automation
 
-Open these links (for example with `open "quarry://search?q=report"` in Terminal):
-`quarry://search?q=…`, `quarry://open?path=~/Downloads`, `quarry://find?path=~/Desktop&q=swift`,
-`quarry://reveal?path=~/Desktop/file.pdf`, `quarry://clipboard`, `quarry://windows`, `quarry://processes`
+Open these links (for example with `open "quarix://search?q=report"` in Terminal):
+`quarix://search?q=…`, `quarix://open?path=~/Downloads`, `quarix://find?path=~/Desktop&q=swift`,
+`quarix://reveal?path=~/Desktop/file.pdf`, `quarix://clipboard`, `quarix://windows`, `quarix://processes`
 (add `?q=…` to the last two to start with a filter).
 
 ## Privacy
 
 Everything stays on your Mac: the file index, clipboard history and settings live in
-`~/Library/Application Support/Quarry` and are never uploaded. There's no account, no analytics and no tracking.
+`~/Library/Application Support/Quarix` and are never uploaded. There's no account, no analytics and no tracking.
 The only network request is a daily check for new versions on this repository's Releases page
 (turn it off with `"checkForUpdates": false`).
 
@@ -244,8 +244,8 @@ The only network request is a daily check for new versions on this repository's 
 
 ## Support
 
-Quarry is free. For now, the best ways to help are a ⭐ on GitHub and reporting bugs or ideas as
-[issues](https://github.com/kaanbaba77/quarry/issues).
+Quarix is free. For now, the best ways to help are a ⭐ on GitHub and reporting bugs or ideas as
+[issues](https://github.com/kaanbaba77/quarix/issues).
 
 Maintainers: [RELEASING.md](RELEASING.md) explains how releases are built.
 

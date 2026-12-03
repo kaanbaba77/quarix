@@ -1,5 +1,5 @@
 import AppKit
-// Draws the two shapes of Quarry's icon — a Q made of a lens (ring) with a crystal shard for its tail — as white
+// Draws the two shapes of Quarix's icon — a Q made of a lens (ring) with a crystal shard for its tail — as white
 // layers of Resources/AppIcon.icon. Everything else is in that Icon Composer document's icon.json: the indigo
 // background (light and dark shades), Liquid Glass, translucency, shadow and size. macOS 26+ renders it and switches
 // with the system appearance; scripts/icon.sh compiles it, including a fixed icon for macOS 14–15.

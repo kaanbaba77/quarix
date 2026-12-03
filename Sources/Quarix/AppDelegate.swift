@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         AppDelegate.shared = self
         migrateDefaultsFromOldName()
-        // keep the reason of a crash (macOS crash reports leave it out) in ~/Library/Application Support/Quarry/last-crash.txt
+        // keep the reason of a crash (macOS crash reports leave it out) in ~/Library/Application Support/Quarix/last-crash.txt
         NSSetUncaughtExceptionHandler { e in
             let text = "\(Date())\n\(e.name.rawValue): \(e.reason ?? "")\n" + e.callStackSymbols.prefix(20).joined(separator: "\n")
             try? text.write(to: Config.dir.appendingPathComponent("last-crash.txt"), atomically: true, encoding: .utf8)
@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             quitCompletely(nil); return
         }
         NSApp.setActivationPolicy(.accessory)
+        retireOldVersions()
         buildMainMenu()
         buildStatusItem()
         makeIndex()
@@ -57,19 +58,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillTerminate(_ n: Notification) { index?.saveNow() }
 
-    /// Window sizes, column layouts, per-folder views… from when the app was called MacSearch (one time).
+    /// Bundle identifiers the app had before: Quarry, and before that MacSearch.
+    static let oldBundleIDs = ["io.github.kaanbaba77.quarry", "app.macsearch.MacSearch"]
+
+    /// Window sizes, column layouts, per-folder views… from when the app had an older name (one time).
     private func migrateDefaultsFromOldName() {
-        let d = UserDefaults.standard, flag = "migratedFromMacSearch"
+        let d = UserDefaults.standard, flag = "migratedFromOldNames"
         guard !d.bool(forKey: flag) else { return }
-        for (k, v) in d.persistentDomain(forName: "app.macsearch.MacSearch") ?? [:] where d.object(forKey: k) == nil { d.set(v, forKey: k) }
+        for id in Self.oldBundleIDs {
+            for (k, v) in d.persistentDomain(forName: id) ?? [:] where d.object(forKey: k) == nil { d.set(v, forKey: k) }
+        }
         d.set(true, forKey: flag)
+    }
+
+    /// An older copy (Quarry / MacSearch) would fight over ⌘Space: stop it, and offer once to move it to the Trash.
+    private func retireOldVersions() {
+        for id in Self.oldBundleIDs {
+            for app in NSRunningApplication.runningApplications(withBundleIdentifier: id) { app.forceTerminate() }
+        }
+        let key = "offeredOldAppRemoval"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let olds = Self.oldBundleIDs.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
+            .filter { $0.path != Bundle.main.bundlePath && FileManager.default.fileExists(atPath: $0.path) }
+        guard !olds.isEmpty else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            let a = NSAlert()
+            a.messageText = "Quarry is now called \(AppInfo.name)"
+            a.informativeText = "Your settings, index and clipboard history came along. The old app isn't needed any more:\n\n"
+                + olds.map(\.path).joined(separator: "\n")
+            a.addButton(withTitle: "Move Old App to Trash")
+            a.addButton(withTitle: "Keep It")
+            NSApp.activate(ignoringOtherApps: true)
+            if a.runModal() == .alertFirstButtonReturn {
+                for u in olds { try? FileManager.default.trashItem(at: u, resultingItemURL: nil) }
+            }
+        }
     }
 
     // MARK: - Quitting
 
     private var reallyQuit = false
 
-    /// The only way to stop Quarry itself (⚡︎ menu › Quit, ⌥⌘Q, the "Quit Quarry" command).
+    /// The only way to stop Quarix itself (⚡︎ menu › Quit, ⌥⌘Q, the "Quit Quarix" command).
     @objc func quitCompletely(_ s: Any?) {
         reallyQuit = true
         NSApp.terminate(nil)
@@ -102,8 +133,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func application(_ application: NSApplication, open urls: [URL]) {
         guard ready else { pendingURLs += urls; return }   // URLs can arrive before launch finishes
         for u in urls {
-            if u.scheme == "quarry" || u.scheme == "macsearch" {   // macsearch:// = the old name
-                // quarry://search?q=…   quarry://open?path=…   quarry://find?path=…&q=…
+            if ["quarix", "quarry", "macsearch"].contains(u.scheme ?? "") {   // older names keep working
+                // quarix://search?q=…   quarix://open?path=…   quarix://find?path=…&q=…
                 let items = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems ?? []
                 let q = items.first { $0.name == "q" }?.value ?? ""
                 let path = items.first { $0.name == "path" }?.value.map(Config.expand) ?? NSHomeDirectory()
@@ -406,7 +437,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func firstRunHelp() {
-        let key = "didShowSetup4"   // new name = new identity: permissions need granting again, so show Setup once
+        let key = "didShowSetup5"   // new name = new identity: permissions need granting again, so show Setup once
         guard !UserDefaults.standard.bool(forKey: key) else { return }
         UserDefaults.standard.set(true, forKey: key)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { SetupWindow.show() }

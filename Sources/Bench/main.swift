@@ -2,15 +2,15 @@ import Foundation
 import Core
 func check(_ c: Bool, _ msg: String) { print(c ? "PASS" : "FAIL", msg) }
 func fb(_ s: String) -> [UInt8] { Fold.foldBytes(s) }
-let tmpDir = (NSTemporaryDirectory() as NSString).appendingPathComponent("quarry-bench")
+let tmpDir = (NSTemporaryDirectory() as NSString).appendingPathComponent("quarix-bench")
 
 // --- update check (run: Bench versions)
 if CommandLine.arguments.contains("versions") {
     check(Versions.isNewer("1.10.0", than: "1.9") && Versions.isNewer("2.0", than: "1.9.9") && !Versions.isNewer("1.2", than: "1.2.0")
           && !Versions.isNewer("1.0", than: "1.0.1"), "version comparison")
-    let json = #"{"tag_name":"v1.3.0","html_url":"https://github.com/o/r/releases/tag/v1.3.0","assets":[{"browser_download_url":"https://github.com/o/r/releases/download/v1.3.0/Quarry-1.3.0.dmg.sha256"},{"browser_download_url":"https://github.com/o/r/releases/download/v1.3.0/Quarry-1.3.0.dmg"}]}"#
+    let json = #"{"tag_name":"v1.3.0","html_url":"https://github.com/o/r/releases/tag/v1.3.0","assets":[{"browser_download_url":"https://github.com/o/r/releases/download/v1.3.0/Quarix-1.3.0.dmg.sha256"},{"browser_download_url":"https://github.com/o/r/releases/download/v1.3.0/Quarix-1.3.0.dmg"}]}"#
     let r = Versions.parseGitHubRelease(Data(json.utf8))
-    check(r?.version == "1.3.0" && r?.dmg?.lastPathComponent == "Quarry-1.3.0.dmg", "parse GitHub release: \(r?.version ?? "-") \(r?.dmg?.lastPathComponent ?? "-")")
+    check(r?.version == "1.3.0" && r?.dmg?.lastPathComponent == "Quarix-1.3.0.dmg", "parse GitHub release: \(r?.version ?? "-") \(r?.dmg?.lastPathComponent ?? "-")")
     check(Versions.parseGitHubRelease(Data(#"{"message":"Not Found"}"#.utf8)) == nil, "missing release → nil")
     let list = #"[{"tag_name":"v2.0.0","draft":true,"html_url":"https://x/2"},{"tag_name":"v1.1.0","prerelease":true,"draft":false,"html_url":"https://x/1"}]"#
     check(Versions.parseGitHubRelease(Data(list.utf8))?.version == "1.1.0", "release list: skips drafts, includes pre-releases")

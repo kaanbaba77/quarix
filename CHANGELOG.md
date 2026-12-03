@@ -1,6 +1,15 @@
 # Changelog
 
-## 1.0.0 — first public preview
+## 1.0.1 — now called Quarix
+
+- **New name: Quarix** (it was Quarry in 1.0.0, a name too close to an existing game and app). Your settings, index,
+  clipboard history and preferences move over by themselves. The first time Quarix opens, it stops the old Quarry app
+  and offers to move it to the Trash. Full Disk Access needs granting once more for the renamed app.
+- Update check also sees preview releases.
+- Opening the search bar from a `quarix://` link puts the cursor after the text; `quarix://windows` and
+  `quarix://processes` accept `?q=` to start with a filter. Old `quarry://` and `macsearch://` links keep working.
+
+## 1.0.0 — first public preview (as Quarry)
 
 **Search (⌘Space)**
 - Own file index: a full home-folder scan in about a second, results in under a millisecond, live updates as files change.

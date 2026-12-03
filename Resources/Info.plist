@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Quarry</string>
-    <key>CFBundleDisplayName</key><string>Quarry</string>
-    <key>CFBundleIdentifier</key><string>io.github.kaanbaba77.quarry</string>
-    <key>CFBundleExecutable</key><string>Quarry</string>
+    <key>CFBundleName</key><string>Quarix</string>
+    <key>CFBundleDisplayName</key><string>Quarix</string>
+    <key>CFBundleIdentifier</key><string>io.github.kaanbaba77.quarix</string>
+    <key>CFBundleExecutable</key><string>Quarix</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
@@ -16,16 +16,16 @@
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSSupportsAutomaticTermination</key><false/>
-    <key>NSDesktopFolderUsageDescription</key><string>Quarry indexes your Desktop so files there show up instantly in search.</string>
-    <key>NSDocumentsFolderUsageDescription</key><string>Quarry indexes your Documents so files there show up instantly in search.</string>
-    <key>NSDownloadsFolderUsageDescription</key><string>Quarry indexes your Downloads so files there show up instantly in search.</string>
-    <key>NSAppleEventsUsageDescription</key><string>Quarry asks Finder to empty the Trash, the same way Finder does it.</string>
-    <key>NSRemovableVolumesUsageDescription</key><string>Quarry lets you browse removable drives in the Explorer.</string>
-    <key>NSNetworkVolumesUsageDescription</key><string>Quarry lets you browse network drives in the Explorer.</string>
+    <key>NSDesktopFolderUsageDescription</key><string>Quarix indexes your Desktop so files there show up instantly in search.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>Quarix indexes your Documents so files there show up instantly in search.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>Quarix indexes your Downloads so files there show up instantly in search.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Quarix asks Finder to empty the Trash, the same way Finder does it.</string>
+    <key>NSRemovableVolumesUsageDescription</key><string>Quarix lets you browse removable drives in the Explorer.</string>
+    <key>NSNetworkVolumesUsageDescription</key><string>Quarix lets you browse network drives in the Explorer.</string>
     <key>CFBundleURLTypes</key>
     <array><dict>
-        <key>CFBundleURLName</key><string>Quarry</string>
-        <key>CFBundleURLSchemes</key><array><string>quarry</string><string>macsearch</string></array>
+        <key>CFBundleURLName</key><string>Quarix</string>
+        <key>CFBundleURLSchemes</key><array><string>quarix</string><string>quarry</string><string>macsearch</string></array>
     </dict></array>
     <key>CFBundleDocumentTypes</key>
     <array>

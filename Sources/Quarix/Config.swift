@@ -28,11 +28,13 @@ struct Config: Codable {
 
     static let dir: URL = {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let u = support.appendingPathComponent("Quarry")
-        // the app used to be called MacSearch: bring its settings, index and clipboard history along
-        let old = support.appendingPathComponent("MacSearch")
-        if !FileManager.default.fileExists(atPath: u.path), FileManager.default.fileExists(atPath: old.path) {
-            try? FileManager.default.moveItem(at: old, to: u)
+        let u = support.appendingPathComponent("Quarix")
+        // the app used to be called Quarry, and before that MacSearch: bring its settings, index and clipboard history along
+        for oldName in ["Quarry", "MacSearch"] {
+            let old = support.appendingPathComponent(oldName)
+            if !FileManager.default.fileExists(atPath: u.path), FileManager.default.fileExists(atPath: old.path) {
+                try? FileManager.default.moveItem(at: old, to: u)
+            }
         }
         try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         return u

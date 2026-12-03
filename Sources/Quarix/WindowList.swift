@@ -15,7 +15,7 @@ struct WinInfo {
     let windowCount: Int        // app-level entries (no Accessibility)
     var rank = 0                // lower = more recently used
     fileprivate var ax: AXUIElement?
-    fileprivate var window: NSWindow?   // Quarry's own Explorer windows
+    fileprivate var window: NSWindow?   // Quarix's own Explorer windows
     var isAppEntry: Bool { ax == nil && window == nil }
 }
 
@@ -77,7 +77,7 @@ enum WindowList {
         }.sorted { ($0.rank, $0.appName) < ($1.rank, $1.appName) }
     }
 
-    /// Quarry's own Explorer windows (main thread).
+    /// Quarix's own Explorer windows (main thread).
     static func ownWindows(_ windows: [NSWindow]) -> [WinInfo] {
         let onScreen = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]) ?? []
         var z: [CGWindowID: Int] = [:]
