@@ -12,6 +12,9 @@ if CommandLine.arguments.contains("versions") {
     let r = Versions.parseGitHubRelease(Data(json.utf8))
     check(r?.version == "1.3.0" && r?.dmg?.lastPathComponent == "Quarry-1.3.0.dmg", "parse GitHub release: \(r?.version ?? "-") \(r?.dmg?.lastPathComponent ?? "-")")
     check(Versions.parseGitHubRelease(Data(#"{"message":"Not Found"}"#.utf8)) == nil, "missing release → nil")
+    let list = #"[{"tag_name":"v2.0.0","draft":true,"html_url":"https://x/2"},{"tag_name":"v1.1.0","prerelease":true,"draft":false,"html_url":"https://x/1"}]"#
+    check(Versions.parseGitHubRelease(Data(list.utf8))?.version == "1.1.0", "release list: skips drafts, includes pre-releases")
+    check(Versions.parseGitHubRelease(Data("[]".utf8)) == nil, "no releases → nil")
     exit(0)
 }
 

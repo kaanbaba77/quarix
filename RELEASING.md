@@ -9,7 +9,8 @@ For other people's Macs to open it without warnings, every release must be **sig
 
 ## Preview releases on GitHub (no Apple account needed)
 
-Until there's a Developer ID, releases go out as GitHub **pre-releases**. People open the app once via
+Until there's a Developer ID, releases are titled **(preview)** but published as normal GitHub releases (not
+pre-releases, which GitHub hides from "latest release"). People open the app once via
 System Settings › Privacy & Security › **Open Anyway** (the generated notes explain it), or build it themselves.
 
 First publish, from a fresh repository so the old history (with personal test data) stays private:
@@ -25,7 +26,7 @@ Then each release:
 ```bash
 UPDATE_REPO=kaanbaba77/quarry SUPPORT_URL=https://github.com/sponsors/kaanbaba77 scripts/release.sh 1.0.0
 git tag v1.0.0 && git push --tags
-gh release create v1.0.0 dist/Quarry-1.0.0.dmg --prerelease --title "Quarry 1.0.0 (preview)" --notes-file dist/release-notes-1.0.0.md
+gh release create v1.0.0 dist/Quarry-1.0.0.dmg --title "Quarry 1.0.0 (preview)" --notes-file dist/release-notes-1.0.0.md
 ```
 
 The app's identifier is `io.github.kaanbaba77.quarry` (in `Resources/Info.plist`). Never change it after the first

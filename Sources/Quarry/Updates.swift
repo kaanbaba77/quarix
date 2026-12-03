@@ -24,7 +24,7 @@ enum Updates {
 
     static func check(manual: Bool) {
         guard let repo, manual || Config.shared.checkForUpdates,
-              let url = URL(string: "https://api.github.com/repos/\(repo)/releases/latest") else { return }
+              let url = URL(string: "https://api.github.com/repos/\(repo)/releases?per_page=10") else { return }
         var req = URLRequest(url: url, timeoutInterval: 20)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         req.setValue("Quarry/\(current)", forHTTPHeaderField: "User-Agent")

@@ -120,7 +120,7 @@ else
     echo ""
     echo "SHA-256: \`$SUM\`"
   } > "$NOTES"
-  warn "Unsigned preview. To publish it as a GitHub pre-release:"
+  warn "Unsigned preview. To publish it (a normal release titled 'preview', so the update check finds it):"
   echo "  git tag v$VERSION && git push --tags"
-  echo "  gh release create v$VERSION \"$DMG\" --prerelease --title \"$APP_NAME $VERSION (preview)\" --notes-file $NOTES"
+  echo "  gh release create v$VERSION \"$DMG\" --title \"$APP_NAME $VERSION (preview)\" --notes-file $NOTES"
 fi

@@ -18,9 +18,12 @@ public enum Versions {
         return false
     }
 
-    /// Reads https://api.github.com/repos/<owner>/<repo>/releases/latest.
+    /// Reads https://api.github.com/repos/<owner>/<repo>/releases (newest first; pre-releases included, drafts skipped)
+    /// or a single release object.
     public static func parseGitHubRelease(_ d: Data) -> Release? {
-        guard let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+        let json = try? JSONSerialization.jsonObject(with: d)
+        let objects = (json as? [[String: Any]]) ?? (json as? [String: Any]).map { [$0] } ?? []
+        guard let o = objects.first(where: { ($0["draft"] as? Bool) != true }),
               let tag = o["tag_name"] as? String, let page = (o["html_url"] as? String).flatMap(URL.init(string:)) else { return nil }
         let dmg = (o["assets"] as? [[String: Any]])?.compactMap { $0["browser_download_url"] as? String }
             .first { $0.lowercased().hasSuffix(".dmg") }.flatMap(URL.init(string:))
