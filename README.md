@@ -250,4 +250,5 @@ Quarix is free. For now, the best ways to help are a ⭐ on GitHub and reporting
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+The code is MIT-licensed, see [LICENSE](LICENSE). The Quarix name and icon aren't covered by that license:
+forks and your own builds are welcome, but please give them a different name and icon. See [TRADEMARKS.md](TRADEMARKS.md).
