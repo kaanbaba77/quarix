@@ -31,9 +31,12 @@ public enum ContentSearch {
         var next = 0
         DispatchQueue.concurrentPerform(iterations: workers) { _ in
             let cap = 8 * 1024 * 1024 + 1
-            let raw = UnsafeMutablePointer<UInt8>.allocate(capacity: cap)
-            let low = UnsafeMutablePointer<UInt8>.allocate(capacity: cap)
-            defer { raw.deallocate(); low.deallocate() }
+            // mapped, not malloc'ed: malloc keeps large freed blocks, which left ~150 MB behind after every search
+            guard let rawMap = mmap(nil, cap, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0), rawMap != MAP_FAILED else { return }
+            defer { munmap(rawMap, cap) }
+            guard let lowMap = mmap(nil, cap, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0), lowMap != MAP_FAILED else { return }
+            defer { munmap(lowMap, cap) }
+            let raw = rawMap.assumingMemoryBound(to: UInt8.self), low = lowMap.assumingMemoryBound(to: UInt8.self)
             while true {
                 lock.lock()
                 if next >= files.count || found >= limit { lock.unlock(); break }

@@ -261,7 +261,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if lastExplorer === e { lastExplorer = explorers.last }
         if explorers.isEmpty {
             DispatchQueue.main.async {
-                if self.explorers.isEmpty { NSApp.setActivationPolicy(.accessory) }
+                if self.explorers.isEmpty { NSApp.setActivationPolicy(.accessory); Thumbs.clear(); Memory.release() }
             }
         }
     }

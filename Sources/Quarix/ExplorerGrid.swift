@@ -144,7 +144,7 @@ final class FileGridItem: NSCollectionViewItem {
 
 /// Thumbnail cache shared by all Explorer windows (keyed by path + mtime + size).
 enum Thumbs {
-    private static let cache: NSCache<NSString, NSImage> = { let c = NSCache<NSString, NSImage>(); c.countLimit = 3000; return c }()
+    private static let cache: NSCache<NSString, NSImage> = { let c = NSCache<NSString, NSImage>(); c.countLimit = 3000; c.totalCostLimit = 96 << 20; return c }()
     /// File types that never have a real thumbnail (keeps us from asking Quick Look thousands of times).
     private static let skip: Set<String> = ["", "app", "dmg", "pkg", "zip", "gz", "tgz", "tar", "7z", "rar", "iso", "dylib", "o", "a",
                                             "bin", "dat", "db", "sqlite", "lock", "pyc", "class", "exe", "dll", "so"]
@@ -153,6 +153,9 @@ enum Thumbs {
     static func cached(_ it: FileItem, _ px: Int) -> NSImage? { cache.object(forKey: key(it, px)) }
     static func wants(_ it: FileItem) -> Bool { !it.isDir && it.size > 0 && !skip.contains(Icons.ext(of: it.name)) }
 
+    /// Called when the last Explorer window closes.
+    static func clear() { cache.removeAllObjects() }
+
     static func request(_ it: FileItem, side: CGFloat, scale: CGFloat, done: @escaping (NSImage) -> Void) -> QLThumbnailGenerator.Request {
         let px = Int(side)
         let k = key(it, px)
@@ -160,7 +163,7 @@ enum Thumbs {
         QLThumbnailGenerator.shared.generateBestRepresentation(for: req) { rep, _ in
             guard let rep else { return }
             let img = rep.nsImage
-            cache.setObject(img, forKey: k)
+            cache.setObject(img, forKey: k, cost: rep.cgImage.bytesPerRow * rep.cgImage.height)
             DispatchQueue.main.async { done(img) }
         }
         return req

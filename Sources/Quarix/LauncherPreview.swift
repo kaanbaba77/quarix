@@ -210,7 +210,7 @@ final class PreviewPane: NSView {
         case .image:
             title.stringValue = "Image"
             imageH.constant = 180
-            image.image = ClipboardHistory.shared.imageURL(e).flatMap { NSImage(contentsOf: $0) }
+            image.image = ClipboardHistory.shared.imageURL(e).flatMap { Icons.downsampled($0, maxPixels: 640) }
             rows.append(("Size", "\(e.width) × \(e.height)"))
         case .files:
             let ps = e.paths

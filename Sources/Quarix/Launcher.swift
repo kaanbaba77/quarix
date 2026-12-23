@@ -344,7 +344,11 @@ final class LauncherController: NSObject, NSTableViewDataSource, NSTableViewDele
         else if field.stringValue.isEmpty { runQuery("") }
     }
 
-    func hide() { panel.orderOut(nil); stopLiveRefresh() }
+    func hide() {
+        panel.orderOut(nil)
+        stopLiveRefresh()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in if self?.panel.isVisible == false { Memory.release() } }
+    }
 
     func windowDidResignKey(_ notification: Notification) { if !menuOpen { hide() } }
 
@@ -734,7 +738,7 @@ final class LauncherController: NSObject, NSTableViewDataSource, NSTableViewDele
                 if let u = ClipboardHistory.shared.imageURL(e) {
                     let id = e.id
                     DispatchQueue.global(qos: .userInitiated).async {
-                        guard let img = NSImage(contentsOf: u) else { return }
+                        guard let img = Icons.downsampled(u, maxPixels: 64) else { return }
                         DispatchQueue.main.async { if row < self.results.count, self.results[row].clip?.id == id { cell.icon.image = img } }
                     }
                 }

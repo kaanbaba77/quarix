@@ -4,6 +4,46 @@ func check(_ c: Bool, _ msg: String) { print(c ? "PASS" : "FAIL", msg) }
 func fb(_ s: String) -> [UInt8] { Fold.foldBytes(s) }
 let tmpDir = (NSTemporaryDirectory() as NSString).appendingPathComponent("quarix-bench")
 
+// --- index memory (run: Bench memory): a folder that keeps being replaced must not grow the index
+if CommandLine.arguments.contains("memory") {
+    let r = tmpDir + "/mtest", fm = FileManager.default
+    try? fm.removeItem(atPath: r)
+    let rootPath = (r as NSString).resolvingSymlinksInPath
+    for s in 0..<20 {
+        try! fm.createDirectory(atPath: r + "/keep/d0/s\(s)", withIntermediateDirectories: true)
+        for i in 0..<200 { fm.createFile(atPath: r + "/keep/d0/s\(s)/file_\(s)_\(i).txt", contents: Data("x".utf8)) }
+    }
+    fm.createFile(atPath: r + "/keep/anchor_note.txt", contents: Data("x".utf8))
+    func wait(_ s: Double) { let e = Date().addingTimeInterval(s); while Date() < e { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) } }
+    // FSEvents reports real paths (/private/var/…), so index the real path
+    let real = rootPath.hasPrefix("/var/") ? "/private" + rootPath : rootPath
+    let cache = URL(fileURLWithPath: r + ".bin")
+    let ix = FileIndex(roots: [real], rules: ScanRules(excludeNames: [], excludePaths: []), cacheURL: cache)
+    ix.start(); wait(1.5)
+    let n0 = ix.data.liveCount
+    check(n0 == 4023, "initial entries: \(n0)")
+    var worst = 0
+    for k in 0..<15 {
+        try! fm.moveItem(atPath: r + "/keep/d\(k)", toPath: r + "/keep/d\(k + 1)")
+        wait(1.0); worst = max(worst, ix.data.entries.count)
+    }
+    wait(1)
+    check(ix.data.liveCount == n0, "same live count after 15 replacements: \(ix.data.liveCount)")
+    check(worst < n0 * 3 / 2 + 2000, "arrays stay bounded: worst \(worst) entries (without cleanup: \(n0 * 16))")
+    check(ix.data.entries.capacity < ix.data.entries.count * 3 / 2 + 5000, "no large spare capacity")
+    let hit = ix.search("file_7_42").first
+    check(hit?.path == real + "/keep/d15/s7/file_7_42.txt", "search path right after cleanup: \(hit?.path ?? "-")")
+    fm.createFile(atPath: r + "/keep/d15/s3/brandnew_item.txt", contents: Data()); wait(1.2)
+    check(ix.search("brandnew").first?.path == real + "/keep/d15/s3/brandnew_item.txt", "live updates still land in the right folder")
+    check(ix.search("file_7", scope: real + "/keep/d15/s7").count == 40, "scoped search works")
+    ix.saveNow(); ix.stop()
+    let again = FileIndex(roots: [real], rules: ScanRules(excludeNames: [], excludePaths: []), cacheURL: cache)
+    again.start(); wait(1)
+    check(again.search("anchor_note").count == 1 && again.data.liveCount == n0 + 1, "reload from cache")
+    again.stop()
+    exit(0)
+}
+
 // --- update check (run: Bench versions)
 if CommandLine.arguments.contains("versions") {
     check(Versions.isNewer("1.10.0", than: "1.9") && Versions.isNewer("2.0", than: "1.9.9") && !Versions.isNewer("1.2", than: "1.2.0")

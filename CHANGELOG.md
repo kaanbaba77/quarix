@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 — much lower memory use
+
+- **Much lower memory use.** The index kept every deleted or rescanned file forever, so memory and the index file grew
+  for as long as Quarix ran (gigabytes after a few weeks). Old entries are now cleaned up as it runs, and an
+  already bloated index shrinks by itself on the next launch.
+- "Search inside files" returns its memory right away, the thumbnail cache has a size limit, and images in the
+  clipboard history load at preview size.
+
 ## 1.0.1 — now called Quarix
 
 - **New name: Quarix** (it was Quarry in 1.0.0, a name too close to an existing game and app). Your settings, index,

@@ -1,5 +1,6 @@
 import AppKit
 import UniformTypeIdentifiers
+import ImageIO
 import Core
 
 /// Icon/kind caches. Finder fetches a per-file icon for every row; we fetch one per *type* (plus per-app),
@@ -76,6 +77,15 @@ enum Icons {
         "epub": "EPUB Book", "ttf": "TrueType Font", "otf": "OpenType Font", "toml": "TOML File", "ini": "Settings File",
         "env": "Environment File", "lock": "Lock File", "exe": "Windows Program", "blend": "Blender Project", "prproj": "Premiere Project",
     ]
+
+    /// An image file decoded at a small size, instead of keeping a full-resolution bitmap for a tiny view.
+    static func downsampled(_ url: URL, maxPixels: Int) -> NSImage? {
+        guard let src = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                                                   kCGImageSourceCreateThumbnailWithTransform: true,
+                                                                   kCGImageSourceThumbnailMaxPixelSize: maxPixels] as CFDictionary) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: cg.width / 2, height: cg.height / 2))
+    }
 
     static let special: [String: Bool] = {
         let h = NSHomeDirectory()

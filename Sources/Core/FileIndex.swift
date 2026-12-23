@@ -36,6 +36,39 @@ public final class IndexData {
     }
     static let empty = IndexData(entries: [], names: [], fold: [0])
 
+    /// Deleted and rescanned items only get a "dead" flag; past this share they're worth dropping.
+    static func needsCompaction(total: Int, dead: Int) -> Bool { dead > 2000 && dead > (total - dead) / 4 }
+
+    /// Copies only live entries into exactly-sized arrays. Order is kept (parents before children, foldOff ascending).
+    /// Reads raw memory so a cache file can be compacted straight from its mapping. `remap`: old index → new, -1 = dropped.
+    static func compact(entries E: UnsafeRawPointer, count: Int, names N: UnsafePointer<UInt8>, fold F: UnsafePointer<UInt8>)
+        -> (data: IndexData, remap: [Int32]) {
+        let stride = MemoryLayout<IEntry>.stride
+        @inline(__always) func at(_ i: Int) -> IEntry { E.loadUnaligned(fromByteOffset: i * stride, as: IEntry.self) }
+        var remap = [Int32](repeating: -1, count: count)
+        var live = 0, nb = 0, fb = 1
+        for i in 0..<count {
+            let e = at(i)
+            // a child of a dropped entry goes too
+            if e.flags & EFlag.dead != 0 || (e.parent >= 0 && remap[Int(e.parent)] < 0) { continue }
+            remap[i] = Int32(live); live += 1; nb += Int(e.nameLen); fb += Int(e.foldLen) + 1
+        }
+        var entries: [IEntry] = [], names: [UInt8] = [], fold: [UInt8] = []
+        entries.reserveCapacity(live); names.reserveCapacity(nb); fold.reserveCapacity(fb)
+        fold.append(0)
+        for i in 0..<count where remap[i] >= 0 {
+            var e = at(i)
+            let no = UInt32(names.count), fo = UInt32(fold.count)
+            names.append(contentsOf: UnsafeBufferPointer(start: N + Int(e.nameOff), count: Int(e.nameLen)))
+            fold.append(contentsOf: UnsafeBufferPointer(start: F + Int(e.foldOff), count: Int(e.foldLen)))
+            fold.append(0)
+            e.nameOff = no; e.foldOff = fo
+            if e.parent >= 0 { e.parent = remap[Int(e.parent)] }
+            entries.append(e)
+        }
+        return (IndexData(entries: entries, names: names, fold: fold), remap)
+    }
+
     public func name(_ i: Int) -> String {
         let e = entries[i]
         return names.withUnsafeBufferPointer {
@@ -245,6 +278,23 @@ public final class FileIndex {
     public var data: IndexData { lock.lock(); defer { lock.unlock() }; return _data }
     private func publish(_ d: IndexData) { lock.lock(); _data = d; lock.unlock(); onChange?() }
 
+    /// Publishes updated arrays (index queue only). Drops dead entries once they pile up, and spare array capacity,
+    /// so the index stays proportional to the files that exist however long the app runs.
+    private func commit(_ entries: [IEntry], _ names: [UInt8], _ fold: [UInt8]) {
+        var dead = 0
+        for e in entries where e.flags & EFlag.dead != 0 { dead += 1 }
+        let slack = entries.capacity > entries.count + entries.count / 4 + 4096
+        guard slack || IndexData.needsCompaction(total: entries.count, dead: dead) else {
+            publish(IndexData(entries: entries, names: names, fold: fold)); return
+        }
+        let (d, remap) = entries.withUnsafeBytes { E in names.withUnsafeBufferPointer { N in fold.withUnsafeBufferPointer { F in
+            // an empty array has no base address; the root entry always makes these non-empty in practice
+            IndexData.compact(entries: E.baseAddress!, count: entries.count, names: N.baseAddress!, fold: F.baseAddress!)
+        } } }
+        dirMap = dirMap.compactMapValues { let n = remap[Int($0)]; return n < 0 ? nil : n }
+        publish(d)
+    }
+
     public init(roots: [String], rules: ScanRules, cacheURL: URL) {
         self.roots = roots; self.rules = rules; self.cacheURL = cacheURL
     }
@@ -284,7 +334,7 @@ public final class FileIndex {
         var entries: [IEntry] = []; var names: [UInt8] = []; var fold: [UInt8] = [0]
         var dm: [String: Int32] = [:]
         var deferred: [String] = []
-        entries.reserveCapacity(max(1 << 16, data.entries.count + 1024))
+        entries.reserveCapacity(data.liveCount + 1024)
         for root in roots {
             let rootIdx = Int32(entries.count)
             let rb = Array(root.utf8)
@@ -304,9 +354,10 @@ public final class FileIndex {
         // keep previously-indexed protected content visible until its fresh scan lands
         let old = data
         if !deferred.isEmpty && old.entries.count > 1 { carryOver(deferred, from: old, entries: &entries, names: &names, fold: &fold) }
-        publish(IndexData(entries: entries, names: names, fold: fold))
+        commit(entries, names, fold)
         lastScanDuration = CFAbsoluteTimeGetCurrent() - t0
         isScanning = false
+        releaseSoon()
         startWatching(since: since)
         if deferred.isEmpty { saveCache() } else { scanProtected(deferred) }
     }
@@ -357,8 +408,9 @@ public final class FileIndex {
                     for i in Int(idx + 1)..<entries.count where entries[i].parent == idx && entries[i].flags & EFlag.dead == 0 { kill.append(i) }
                     if !kill.isEmpty { self.markDead(kill, &entries) }
                     assemble(nodes, parentIdx: idx, entries: &entries, names: &names, fold: &fold, dirMap: &self.dirMap)
-                    self.publish(IndexData(entries: entries, names: names, fold: fold))
+                    self.commit(entries, names, fold)
                     self.dirty = true
+                    self.releaseSoon()
                     if self.pendingProtected.isEmpty { self.saveCache() }
                 }
             }
@@ -679,9 +731,10 @@ public final class FileIndex {
             changed = updateDir(path, recursive: rec, &entries, &names, &fold) || changed
         }
         if changed {
-            publish(IndexData(entries: entries, names: names, fold: fold))
+            commit(entries, names, fold)
             dirty = true
             scheduleSave()
+            releaseSoon()
         }
     }
 
@@ -758,6 +811,14 @@ public final class FileIndex {
 
     // MARK: Cache
 
+    private var releaseScheduled = false
+    /// After an update the previous snapshot and scan buffers are garbage: give them back once things settle.
+    private func releaseSoon() {
+        guard !releaseScheduled else { return }
+        releaseScheduled = true
+        queue.asyncAfter(deadline: .now() + 3) { self.releaseScheduled = false; Memory.release() }
+    }
+
     private var saveScheduled = false
     private func scheduleSave() {
         guard !saveScheduled else { return }
@@ -773,6 +834,7 @@ public final class FileIndex {
     private func saveCache() {
         let d = data
         var out = Data()
+        out.reserveCapacity(4096 + d.entries.count * MemoryLayout<IEntry>.stride + d.names.count + d.fold.count)
         func put<T>(_ v: T) { withUnsafeBytes(of: v) { out.append(contentsOf: $0) } }
         let key = Array(rootsKey.utf8)
         put(UInt32(0x4D534958)); put(Self.cacheVersion)
@@ -797,12 +859,12 @@ public final class FileIndex {
             guard o + kc + ec * stride + nc + fc == b.count else { return nil }
             guard String(decoding: b[o..<o + kc], as: UTF8.self) == rootsKey else { return nil }
             o += kc
-            var entries = [IEntry](repeating: IEntry(nameOff: 0, foldOff: 0, parent: 0, mtime: 0, sizeKB: 0, nameLen: 0, foldLen: 0, flags: 0, depth: 0), count: ec)
-            entries.withUnsafeMutableBytes { $0.copyMemory(from: UnsafeRawBufferPointer(rebasing: b[o..<o + ec * stride])) }
-            o += ec * stride
-            let names = Array(b[o..<o + nc]); o += nc
-            let fold = Array(b[o..<o + fc])
-            return IndexData(entries: entries, names: names, fold: fold)
+            guard ec > 0 else { return nil }
+            // compact while reading: caches written by older versions can be almost entirely dead entries
+            let base = b.baseAddress! + o
+            return IndexData.compact(entries: base, count: ec,
+                                     names: (base + ec * stride).assumingMemoryBound(to: UInt8.self),
+                                     fold: (base + ec * stride + nc).assumingMemoryBound(to: UInt8.self)).data
         }
     }
 }
